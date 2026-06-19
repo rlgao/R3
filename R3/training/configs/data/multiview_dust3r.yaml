@@ -1,0 +1,33 @@
+# Common CUT3R-preprocessed data settings. Full training datasets are supplied
+# by experiment configs (`experiment=r3` or `experiment=r3_long`); this base
+# config intentionally stays small so the default training config remains an R3
+# config rather than a stale DUSt3R template.
+data_root: ${oc.env:R3_DATA_ROOT}
+num_views: 4
+num_views_val: 10
+resolution:
+  - [504, 378]
+  - [504, 336]
+  - [504, 280]
+  - [504, 210]
+  - [504, 154]
+n_corres_train: 0
+
+data_module:
+  _target_: R3.training.data.multiview_dust3r_datamodule.MultiViewDUSt3RDataModule
+  train_datasets:
+    - 8 @ Co3d_Multi(allow_repeat=True, split='train',
+      ROOT='${data.data_root}/co3d_processed', aug_crop=16,
+      resolution=${data.resolution}, transform=SeqColorJitter,
+      num_views=${data.num_views}, n_corres=${data.n_corres_train})
+  validation_datasets: []
+  batch_size_per_device: 1
+  batch_size_per_device_val: 1
+  num_workers: 6
+  num_workers_val: 1
+  prefetch_factor_train: 2
+  max_num_of_images_per_gpu: 4
+  max_sequence_length: 4
+  min_sequence_length: 2
+  use_dynamic_sampler: true
+  pin_memory: True

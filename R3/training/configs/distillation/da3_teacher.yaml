@@ -1,0 +1,29 @@
+# @package _global_
+# DA3 teacher distillation (opt-in): python train.py experiment=r3 distillation=da3_teacher
+# Requires R3_TEACHER_CKPT to point at a DA3 checkpoint (.safetensors or its dir).
+# The depth-distillation term is applied only on real (non-synthetic) datasets.
+model:
+  train_criterion:
+    _target_: R3.training.loss.losses.CombinedLoss
+    losses:
+      - _target_: R3.training.loss.losses.CausalLoss
+        scale_stat: median
+        depth_reweight: false
+        use_rel_cam_loss: true
+        rel_cam_loss_weight: 1.0
+        rel_cam_use_conf_weight: true
+        rel_cam_recon_score_mode: separate
+        rel_cam_conf_reg_weight: 0.2
+        use_log_depth_regression: false
+        use_all_datasets: true
+      - _target_: R3.training.loss.losses.DA3DistillationLoss
+        scale_stat: median
+        depth_reweight: false
+        teacher_config_path: null
+        teacher_weights_path: ${oc.env:R3_TEACHER_CKPT}
+        aux_loss_weight: 0
+        cosine_loss_weight: 0
+        export_feat_layers: []
+        disable_depth_head: False
+        use_log_depth_regression: false
+    weights: [1.0, 1.0]

@@ -7,23 +7,32 @@
 
 </div>
 
-This work presents **R³**, a feed-forward model that reconstructs camera poses and dense geometry from arbitrarily long video streams via *relative-pose regression*. Instead of regressing every camera in one global frame, R³ predicts confidence-weighted pairwise relative poses on top of a Depth Anything 3 backbone, then assembles a consistent global trajectory downstream.
+This work presents **R³**, a feed-forward model that reconstructs camera poses and dense geometry from arbitrarily long video streams via *relative-pose regression*. Instead of regressing every camera in one global frame, R³ predicts confidence-weighted pairwise relative poses on top of a partially fine-tuned Depth Anything 3 backbone, then assembles a consistent global trajectory downstream.
 
 Two ideas keep the modeling minimal:
 
-- A **lightweight pairwise pose MLP** sits on a DA3 backbone — no recurrent state, no TTT modules, no extra transformer.
+- A **lightweight pairwise pose MLP** sits on DA3 features while only the cross-frame/global backbone blocks and relative camera decoder are fine-tuned — no recurrent state, no TTT modules, no extra transformer.
 - A **single learned confidence per edge** (decoupled into rotation and translation) drives loss weighting, pose aggregation, and keyframe-bank management.
 
 With **372M parameters** (≈⅓ of recent 1B-class models), R³ matches or surpasses state-of-the-art streaming methods on pose estimation and dense reconstruction, runs at **20+ FPS**, and scales to **thousands of frames** under a bounded memory budget.
 
 ## 📰 News
 
+- **2026-06-19:** Training code, configs, and preprocessing helpers released. See the [training README](R3/training/README.md).
 - **2026-05-26:** Inference-only public release with `r3` and `r3_long` checkpoints.
 
 ## 🗂️ Release TODO
 
 - [ ] Evaluation code.
-- [ ] Training code.
+- [x] Training code. See [`R3/training/`](R3/training/README.md).
+
+## ⚖️ License Note
+
+Original R3 source code is released under Apache 2.0. Some components adapt
+upstream projects with their own terms, including non-commercial research
+restrictions for the training pipeline. See [`NOTICE`](NOTICE) and
+[`R3/training/NOTICE`](R3/training/NOTICE) before using the training code or
+models trained with it.
 
 ## 🚀 Quick Start
 
@@ -90,8 +99,9 @@ python view.py --data_dir scratch/demo/<run_name>
 Our code is built upon the following repositories:
 
 - [Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3)
+- [DUSt3R](https://github.com/naver/dust3r)
 - [CUT3R](https://github.com/CUT3R/CUT3R)
-- [STream3R](https://github.com/NIRVANALAN/STream3R)
+- [VGGT](https://github.com/facebookresearch/vggt)
 
 We thank the authors for their excellent work.
 

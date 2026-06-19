@@ -266,7 +266,7 @@ class R3(R3OnlineInferenceMixin, R3OutputMixin, R3SetupMixin, nn.Module):
         **kwargs,
     ):
         """
-        Forward pass wrapper to match STream3R output format.
+        Forward pass wrapper for list-of-view training batches.
 
         Args:
             images: [B, S, 3, H, W] or List of views

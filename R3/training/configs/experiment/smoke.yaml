@@ -1,0 +1,49 @@
+# @package _global_
+
+# Minimal smoke test: wires data -> model -> loss -> backward on a single
+# dataset with distillation disabled. Intended for `fast_dev_run`, e.g.:
+#   R3_DATA_ROOT=/path/to/cut3r python R3/training/train.py \
+#       experiment=smoke trainer=cpu
+# Override `data.train_datasets` if you only have a different dataset locally.
+
+defaults:
+  - r3
+
+task_name: smoke
+
+data:
+  num_views: 4
+  data_module:
+    batch_size_per_device: 1
+    num_workers: 0
+    max_sequence_length: 4
+    min_sequence_length: 2
+    max_num_of_images_per_gpu: 4
+    train_datasets:
+      - 8 @ Co3d_Multi(allow_repeat=True, split='train',
+        ROOT='${data.data_root}/co3d_processed', aug_crop=16,
+        resolution=${data.resolution}, transform=SeqColorJitter,
+        num_views=${data.num_views}, n_corres=${data.n_corres_train})
+
+model:
+  # Disable distillation for the smoke run so no teacher checkpoint is required.
+  train_criterion:
+    losses:
+      - _target_: R3.training.loss.losses.CausalLoss
+        scale_stat: median
+        use_rel_cam_loss: true
+        rel_cam_loss_weight: 1.0
+        rel_cam_use_conf_weight: true
+        rel_cam_conf_reg_weight: 0.2
+        rel_cam_recon_score_mode: separate
+        use_all_datasets: true
+    weights: [1.0]
+
+trainer:
+  max_steps: 2
+  max_epochs: 1
+  limit_val_batches: 0
+  num_sanity_val_steps: 0
+  precision: 32
+  strategy: auto
+  devices: 1

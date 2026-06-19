@@ -1,0 +1,20 @@
+# @package _global_
+# No teacher distillation (default). Training uses the relative-camera loss only;
+# no DA3 teacher checkpoint is required.
+model:
+  train_criterion:
+    _target_: R3.training.loss.losses.CombinedLoss
+    losses:
+      - _target_: R3.training.loss.losses.CausalLoss
+        scale_stat: median
+        depth_reweight: false
+        use_rel_cam_loss: true
+        rel_cam_loss_weight: 1.0
+        rel_cam_use_conf_weight: true
+        rel_cam_conf_reg_weight: 0.2
+        rel_cam_recon_score_mode: separate
+        use_log_depth_regression: false
+        # Supervise depth on all datasets (not just synthetic). Without the teacher,
+        # this gives real datasets direct depth supervision.
+        use_all_datasets: true
+    weights: [1.0]

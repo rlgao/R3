@@ -18,6 +18,15 @@ scipy
 tqdm
 requests
 
+# Training entry point and Hydra configs.
+hydra-core>=1.3
+hydra-colorlog
+lightning>=2.0
+lightning-bolts
+rootutils
+rich
+wandb
+
 # Viewer.
 matplotlib
 viser
